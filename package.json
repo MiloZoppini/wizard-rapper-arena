@@ -1,0 +1,20 @@
+{
+  "name": "wizard-rapper-arena",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["game", "multiplayer", "websocket", "pixel-art"],
+  "author": "",
+  "license": "ISC",
+  "description": "Wizard Rapper Arena - Multiplayer pixel-art battle game",
+  "dependencies": {
+    "express": "^5.2.1",
+    "ws": "^8.19.0"
+  }
+}

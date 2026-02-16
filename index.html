@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wizard Rapper Arena</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧙</text></svg>">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen active">
+            <div class="title-container">
+                <h1 class="game-title">WIZARD<br><span class="title-accent">RAPPER</span><br>ARENA</h1>
+                <p class="subtitle">Cast Bars. Throw Potions. Win.</p>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn online-btn" id="btn-online">ONLINE BATTLE</button>
+                <button class="menu-btn" id="btn-local">LOCAL BATTLE</button>
+                <button class="menu-btn" id="btn-practice">PRACTICE MODE</button>
+                <button class="menu-btn secondary" id="btn-how-to">HOW TO PLAY</button>
+            </div>
+            <div class="footer-info">Up to 4 Players | Local & Online Multiplayer</div>
+        </div>
+
+        <!-- Online Lobby -->
+        <div id="online-lobby" class="screen">
+            <h2 class="screen-title">ONLINE BATTLE</h2>
+            <div id="connection-status">
+                <span id="conn-indicator" class="conn-off">●</span>
+                <span id="conn-text">Disconnected</span>
+                <span id="ping-display"></span>
+            </div>
+
+            <!-- Name Input -->
+            <div id="name-section" class="lobby-section">
+                <label>YOUR NAME</label>
+                <div class="input-row">
+                    <input type="text" id="player-name-input" maxlength="16" placeholder="Enter wizard name..." value="Wizard" />
+                    <button class="menu-btn small" id="btn-set-name">SET</button>
+                </div>
+            </div>
+
+            <!-- Room Actions -->
+            <div id="room-actions" class="lobby-section">
+                <div class="action-row">
+                    <button class="menu-btn" id="btn-create-room">CREATE ROOM</button>
+                    <div class="input-row">
+                        <input type="text" id="room-code-input" maxlength="4" placeholder="CODE" style="width:100px;text-transform:uppercase" />
+                        <button class="menu-btn small" id="btn-join-room">JOIN</button>
+                    </div>
+                </div>
+                <button class="menu-btn secondary small" id="btn-browse-rooms">BROWSE ROOMS</button>
+            </div>
+
+            <!-- Room Browser -->
+            <div id="room-browser" class="lobby-section" style="display:none">
+                <h3>AVAILABLE ROOMS</h3>
+                <div id="room-list"></div>
+                <button class="menu-btn secondary small" id="btn-refresh-rooms">REFRESH</button>
+            </div>
+
+            <!-- Room Lobby (shown when in a room) -->
+            <div id="room-lobby" class="lobby-section" style="display:none">
+                <div class="room-header">
+                    <h3>ROOM: <span id="room-code-display" class="room-code"></span></h3>
+                    <button class="menu-btn secondary small" id="btn-copy-code">COPY CODE</button>
+                </div>
+
+                <!-- Online Player List -->
+                <div id="online-player-list"></div>
+
+                <!-- Character Select (your character) -->
+                <div id="online-char-select">
+                    <h4>YOUR WIZARD</h4>
+                    <div class="char-select-row">
+                        <button class="char-nav-btn" id="online-char-prev">◀</button>
+                        <div id="online-char-preview-container">
+                            <canvas id="online-char-preview" class="char-preview"></canvas>
+                            <div id="online-char-name" class="char-name"></div>
+                            <div id="online-char-element" class="char-element"></div>
+                        </div>
+                        <button class="char-nav-btn" id="online-char-next">▶</button>
+                    </div>
+                </div>
+
+                <!-- Settings (host only) -->
+                <div id="online-settings" style="display:none">
+                    <h4>SETTINGS (HOST)</h4>
+                    <div id="online-map-options" class="options-row"></div>
+                    <div id="online-mode-options" class="options-row"></div>
+                </div>
+
+                <!-- Chat -->
+                <div id="chat-box">
+                    <div id="chat-messages"></div>
+                    <div class="input-row">
+                        <input type="text" id="chat-input" maxlength="100" placeholder="Type message..." />
+                        <button class="menu-btn small" id="btn-send-chat">SEND</button>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="menu-buttons" style="margin-top:10px">
+                    <button class="menu-btn" id="btn-online-ready">READY</button>
+                    <button class="menu-btn" id="btn-online-start" style="display:none">START GAME</button>
+                    <button class="menu-btn secondary" id="btn-leave-room">LEAVE ROOM</button>
+                </div>
+            </div>
+
+            <!-- Error display -->
+            <div id="online-error" class="error-msg" style="display:none"></div>
+
+            <button class="menu-btn secondary" id="btn-back-online" style="margin-top:15px">BACK</button>
+        </div>
+
+        <!-- Player Setup (local) -->
+        <div id="player-setup" class="screen">
+            <h2 class="screen-title">CHOOSE YOUR WIZARDS</h2>
+            <div id="player-count-select">
+                <span>PLAYERS:</span>
+                <button class="count-btn" data-count="2">2</button>
+                <button class="count-btn active" data-count="3">3</button>
+                <button class="count-btn" data-count="4">4</button>
+            </div>
+            <div id="player-selectors"></div>
+            <div id="map-select">
+                <h3>SELECT ARENA</h3>
+                <div id="map-options"></div>
+            </div>
+            <div id="mode-select">
+                <h3>GAME MODE</h3>
+                <div id="mode-options"></div>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="btn-start-game">START BATTLE</button>
+                <button class="menu-btn secondary" id="btn-back-menu">BACK</button>
+            </div>
+        </div>
+
+        <!-- How To Play -->
+        <div id="how-to-play" class="screen">
+            <h2 class="screen-title">HOW TO PLAY</h2>
+            <div class="instructions-grid">
+                <div class="instruction-card">
+                    <h3>PLAYER 1 / ONLINE</h3>
+                    <p>Move: <kbd>A</kbd> <kbd>D</kbd></p>
+                    <p>Jump: <kbd>W</kbd></p>
+                    <p>Spell 1: <kbd>F</kbd></p>
+                    <p>Spell 2: <kbd>G</kbd></p>
+                    <p>Dodge: <kbd>S</kbd> + <kbd>A/D</kbd></p>
+                </div>
+                <div class="instruction-card">
+                    <h3>PLAYER 2</h3>
+                    <p>Move: <kbd>←</kbd> <kbd>→</kbd></p>
+                    <p>Jump: <kbd>↑</kbd></p>
+                    <p>Spell 1: <kbd>.</kbd></p>
+                    <p>Spell 2: <kbd>/</kbd></p>
+                    <p>Dodge: <kbd>↓</kbd> + <kbd>←/→</kbd></p>
+                </div>
+                <div class="instruction-card">
+                    <h3>PLAYER 3</h3>
+                    <p>Move: <kbd>J</kbd> <kbd>L</kbd></p>
+                    <p>Jump: <kbd>I</kbd></p>
+                    <p>Spell 1: <kbd>N</kbd></p>
+                    <p>Spell 2: <kbd>M</kbd></p>
+                    <p>Dodge: <kbd>K</kbd> + <kbd>J/L</kbd></p>
+                </div>
+                <div class="instruction-card">
+                    <h3>PLAYER 4</h3>
+                    <p>Move: <kbd>Num4</kbd> <kbd>Num6</kbd></p>
+                    <p>Jump: <kbd>Num8</kbd></p>
+                    <p>Spell 1: <kbd>Num1</kbd></p>
+                    <p>Spell 2: <kbd>Num2</kbd></p>
+                    <p>Dodge: <kbd>Num5</kbd> + <kbd>4/6</kbd></p>
+                </div>
+            </div>
+            <div class="game-rules">
+                <h3>RULES</h3>
+                <p>Throw spells and potions at your enemies! Each wizard has unique abilities.</p>
+                <p>Dodge incoming attacks by pressing down + direction for a quick dash.</p>
+                <p>Last wizard standing wins the round!</p>
+                <br>
+                <h3>ONLINE MODE</h3>
+                <p>Create a room and share the 4-letter code with friends.</p>
+                <p>Each player uses WASD + F/G controls on their own keyboard.</p>
+                <p>The host manages settings and starts the game.</p>
+            </div>
+            <button class="menu-btn secondary" id="btn-back-how">BACK</button>
+        </div>
+
+        <!-- Game HUD -->
+        <div id="game-hud" class="screen">
+            <div id="hud-top">
+                <div id="player-huds"></div>
+            </div>
+            <div id="round-indicator"></div>
+            <div id="game-timer"></div>
+            <div id="online-ping" style="display:none"></div>
+        </div>
+
+        <!-- Round End -->
+        <div id="round-end" class="screen">
+            <h2 id="round-end-title"></h2>
+            <div id="round-scores"></div>
+            <button class="menu-btn" id="btn-next-round">NEXT ROUND</button>
+        </div>
+
+        <!-- Game Over -->
+        <div id="game-over" class="screen">
+            <h2 class="screen-title" id="winner-title"></h2>
+            <div id="final-scores"></div>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="btn-rematch">REMATCH</button>
+                <button class="menu-btn secondary" id="btn-back-main">MAIN MENU</button>
+            </div>
+        </div>
+
+        <!-- Announcer -->
+        <div id="announcer"></div>
+    </div>
+
+    <script src="js/pixelRenderer.js"></script>
+    <script src="js/characters.js"></script>
+    <script src="js/maps.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/spells.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/network.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
